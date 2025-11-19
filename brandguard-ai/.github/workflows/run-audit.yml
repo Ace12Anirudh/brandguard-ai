@@ -1,0 +1,26 @@
+name: Run Audit via Apify
+
+on:
+  repository_dispatch:
+    types: [start-audit]
+
+jobs:
+  run-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Run Apify Actor
+        uses: apify/actor-run-action@v1
+        with:
+          token: ${{ secrets.APIFY_TOKEN }}
+          actorId: ${{ env.APIFY_ACTOR_ID || 'user/brandguard-ai-crawler' }}
+          json: |
+            {
+              "targetUrl": "${{ github.event.client_payload.targetUrl }}",
+              "auditId": "${{ github.event.client_payload.auditId }}",
+              "webhookUrl": "http://${{ secrets.VULTR_HOST }}:8080/api/webhooks/apify-complete"
+            }
+
+

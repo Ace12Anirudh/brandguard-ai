@@ -1,0 +1,13 @@
+{
+  "name": "brandguard-ai-apify-actor",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "main.js",
+  "dependencies": {
+    "apify": "^3.2.4",
+    "crawlee": "^3.11.0",
+    "axios": "^1.7.7"
+  }
+}
+
+

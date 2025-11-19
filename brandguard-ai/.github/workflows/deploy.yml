@@ -1,0 +1,64 @@
+name: Deploy to Vultr
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package Artifacts
+        run: |
+          tar -czf brandguard-artifacts.tar.gz backend frontend/dist
+
+      - name: Copy to Server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.VULTR_HOST }}
+          username: ${{ secrets.VULTR_USERNAME }}
+          key: ${{ secrets.VULTR_SSH_KEY }}
+          source: "brandguard-artifacts.tar.gz"
+          target: "~/"
+
+      - name: Deploy on Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.VULTR_HOST }}
+          username: ${{ secrets.VULTR_USERNAME }}
+          key: ${{ secrets.VULTR_SSH_KEY }}
+          script: |
+            set -e
+            mkdir -p ~/brandguard-deploy
+            mv ~/brandguard-artifacts.tar.gz ~/brandguard-deploy/
+            cd ~/brandguard-deploy
+            tar -xzf brandguard-artifacts.tar.gz
+            cd backend
+            # Install backend dependencies
+            npm ci || npm install
+            # Start or restart pm2 process
+            if pm2 list | grep -q "server"; then
+              pm2 restart server
+            else
+              pm2 start server.js --name server
+            fi
+            # Deploy frontend
+            sudo mkdir -p /var/www/html
+            sudo cp -r ~/brandguard-deploy/frontend/dist/* /var/www/html/
+            echo "Deployment complete"
+
+

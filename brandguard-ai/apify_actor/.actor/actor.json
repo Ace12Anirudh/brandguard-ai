@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "brandguard-ai-crawler",
+  "title": "BrandGuard AI Crawler",
+  "version": "0.0",
+  "buildTag": "latest",
+  "input": {
+    "title": "Audit Input",
+    "type": "object",
+    "properties": {
+      "targetUrl": { "type": "string" },
+      "auditId": { "type": "string" },
+      "webhookUrl": { "type": "string" }
+    },
+    "required": ["targetUrl", "auditId", "webhookUrl"]
+  }
+}
+
+
